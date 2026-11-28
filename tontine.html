@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tontine - Contrat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{background:#f1f5fb;color:#0f172a}
+.hd{background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#7c3aed);color:#fff;padding:20px 16px 22px;border-radius:0 0 22px 22px}
+.hd h1{font-size:21px}.hd .s{font-size:13px;opacity:.85;margin-top:4px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.st div{background:rgba(255,255,255,.15);border-radius:12px;padding:8px 10px}
+.st small{display:block;font-size:11px;opacity:.85}.st b{font-size:13px}
+.bn{margin-top:12px;font-size:13px}
+.w{max-width:640px;margin:0 auto;padding:0 12px 40px}
+h2{font-size:15px;margin:18px 2px 10px}
+.c{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(15,23,42,.05);overflow:hidden}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #f1f5f9;font-size:14px}
+.kv:last-child{border:none}.kv span{color:#64748b}.kv b{text-align:right;word-break:break-word}
+.r{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #f1f5f9}
+.r:last-child{border:none}.r.cur{background:#eff6ff}
+.av{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mi{flex:1;min-width:0}.mi b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mi span{font-size:12px;color:#64748b}
+.tg{font-size:11px;font-weight:700;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.ok{background:#dcfce7;color:#15803d}.wt{background:#f1f5f9;color:#64748b}.sg{background:#ede9fe;color:#6d28d9}
+.art{padding:12px 14px;border-bottom:1px solid #f1f5f9}.art:last-child{border:none}
+.art h4{font-size:14px;margin-bottom:4px}.art p{font-size:13.5px;line-height:1.55;color:#334155}
+label{display:block;font-size:12px;font-weight:600;color:#475569;margin:12px 0 6px}
+select,input{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;font-size:15px;background:#fff;color:#0f172a}
+canvas{width:100%;height:170px;border:2px dashed #cbd5e1;border-radius:12px;background:#fff;touch-action:none;display:block}
+.bt{border:none;border-radius:12px;padding:14px;font-weight:700;font-size:15px;width:100%;cursor:pointer}
+.bp{background:#2563eb;color:#fff}.bg{background:#eef2ff;color:#2563eb}.bt:disabled{opacity:.5}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:14px 0;color:#334155}
+.ck input{width:20px;height:20px;flex-shrink:0;margin-top:1px}
+.msg{padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px}
+.er{background:#fef2f2;color:#b91c1c}.su{background:#ecfdf5;color:#047857}
+.ld{text-align:center;padding:60px 20px;color:#64748b}
+.ft{text-align:center;font-size:11px;color:#94a3b8;margin-top:24px}
+</style>
+</head><body>
+<div id="app"><div class="ld">Chargement…</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db = getFirestore(initializeApp({
+  apiKey: 'AIzaSyB5hpkRlFZ9HFRRbpQlvpHwMNDja37Nr2s',
+  authDomain: 'gestion-salaire-9d3e9.firebaseapp.com',
+  databaseURL: 'https://gestion-salaire-9d3e9-default-rtdb.firebaseio.com',
+  projectId: 'gestion-salaire-9d3e9',
+  storageBucket: 'gestion-salaire-9d3e9.firebasestorage.app',
+  messagingSenderId: '1090226725870',
+  appId: '1:1090226725870:web:d16c25eb46397b3f2de4ff',
+}));
+const $ = x => document.getElementById(x);
+const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COL = ['#2563eb','#10b981','#f59e0b','#8b5cf6','#ef4444','#0ea5e9','#ec4899','#14b8a6'];
+const id = new URLSearchParams(location.search).get('id') || '';
+let T = null, drawn = false, DONE = '';
+const money = v => Math.round(+v || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' XOF';
+const fmt = d => d ? d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+const ph = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 8 ? d.replace(/(\d\d)(?=\d)/g, '$1 ') : (p || ''); };
+const freq = f => f === 'weekly' ? 'Hebdomadaire' : f === 'biweekly' ? 'Toutes les 2 semaines' : 'Mensuelle';
+const ini = n => { const p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase(); };
+const kv = (a, b) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+function turn(i) { if (!T.start) return null; const d = new Date(T.start + 'T12:00:00'); if (isNaN(d.getTime())) return null; if (T.frequency === 'weekly') d.setDate(d.getDate() + 7 * i); else if (T.frequency === 'biweekly') d.setDate(d.getDate() + 14 * i); else d.setMonth(d.getMonth() + i); return d; }
+function curIdx() { const n = T.members || 1, t = new Date(); t.setHours(0, 0, 0, 0); for (let i = 0; i < n; i++) { const d = turn(i); if (!d) return 0; if (d >= t) return i; } return n - 1; }
+async function hash(p) { const d = String(p || '').replace(/\D/g, '').slice(-8); if (!d) return ''; const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id + ':' + d)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24); }
+function mine() { try { return JSON.parse(localStorage.getItem('tsig_' + id) || '{}'); } catch (e) { return {}; } }
+function fail(t) { $('app').innerHTML = `<div class="ld">${t}</div>`; }
+function form(o) { return `<label>Ton nom</label><select id="sN"><option value="">— Choisis ton nom —</option>${o.map(x => `<option value="${x.i}">Tour ${x.i + 1} · ${E(x.m.name)}</option>`).join('')}</select>
+<label>Ton numéro de téléphone (celui donné à l’organisateur)</label><input id="sP" inputmode="tel" autocomplete="tel" placeholder="Ex : 90 00 00 00">
+<label>Ta signature (dessine avec le doigt)</label><canvas id="sC"></canvas>
+<button class="bt bg" style="margin-top:8px;padding:10px" id="sClr" type="button">Effacer</button>
+<div class="ck"><input type="checkbox" id="sA"><span>J’ai lu le contrat ci-dessus et je m’engage à le respecter.</span></div>
+<button class="bt bp" id="sGo" type="button">✍️ Signer le contrat</button><div id="sM"></div>`; }
+function render() {
+  const n = T.members || 1, k = curIdx(), L = T.list || [], P = (T.paid || {})['t' + (k + 1)] || [], S = Object.assign({}, T.signed || {}, mine()), I = T.payInfo || {};
+  const ben = (L[k] && L[k].name) || ('Tour ' + (k + 1));
+  const dest = I.payTo === 'organizer' ? (I.number || '') : ((T.phones || [])[k] || '');
+  let rows = '';
+  for (let i = 0; i < n; i++) {
+    const m = L[i] || {}, nm = m.name, sg = S[i] !== undefined;
+    rows += `<div class="r${i === k ? ' cur' : ''}"><div class="av" style="background:${nm ? COL[i % 8] : '#cbd5e1'}">${nm ? E(ini(nm)) : i + 1}</div><div class="mi"><b>${nm ? E(nm) : '<span style="color:#94a3b8;font-weight:500">Place libre</span>'}</b><span>Tour ${i + 1} · ${fmt(turn(i))}${m.ph ? ' · ' + E(m.ph) : ''}</span></div>${sg ? '<span class="tg sg">✍️ Signé</span>' : ''}${nm ? (P.includes(i) ? '<span class="tg ok">Payé</span>' : '<span class="tg wt">En attente</span>') : ''}</div>`;
+  }
+  const opts = L.map((m, i) => ({ m, i })).filter(x => x.m.name && x.m.h && S[x.i] === undefined);
+  const art = (T.contract || []).map(a => `<div class="art"><h4>${E(a.t)}</h4><p>${E(a.b).replace(/\n/g, '<br>')}</p></div>`).join('');
+  $('app').innerHTML = `<div class="hd"><h1>${E(T.name)}</h1><div class="s">${n} membres · ${freq(T.frequency)} · Tour ${k + 1}/${n}${T.org ? ' · Organisé par ' + E(T.org) : ''}</div>
+  <div class="st"><div><small>Cotisation</small><b>${money(T.amount)}</b></div><div><small>Cagnotte</small><b>${money((T.amount || 0) * n)}</b></div><div><small>Ont cotisé</small><b>${P.length}/${n}</b></div></div>
+  <div class="bn">🎯 Bénéficiaire : <b>${E(ben)}</b> · ${fmt(turn(k))}</div></div>
+  <div class="w"><h2>💳 Comment cotiser (tour ${k + 1})</h2><div class="c">${kv('Moyen', E(I.mode || 'Mobile money'))}${kv('Payer à', I.payTo === 'organizer' ? 'Organisateur' : 'Bénéficiaire : ' + E(ben))}${kv('Numéro', dest ? E(ph(dest)) : '—')}${kv('Montant', money(T.amount))}${I.note ? kv('Note', E(I.note)) : ''}</div>
+  <h2>👥 Membres (cotisations du tour ${k + 1})</h2><div class="c">${rows}</div>
+  <h2>📜 Contrat</h2><div class="c">${art || '<div class="art"><p>Contrat non disponible.</p></div>'}</div>
+  <h2 id="sH">✍️ Signer le contrat</h2><div class="c" style="padding:4px 14px 16px">${DONE ? '<div class="msg su">✅ ' + DONE + '</div>' : ''}${opts.length ? form(opts) : '<div class="msg su">Aucune signature en attente. Si ton nom n’apparaît pas, demande à l’organisateur d’ajouter ton numéro.</div>'}</div>
+  <div class="ft">Tontine gérée avec budget.aet-alban.online</div></div>`;
+  if (opts.length) pad();
+}
+function pad() {
+  const c = $('sC'), x = c.getContext('2d'), r = c.getBoundingClientRect();
+  c.width = 600; c.height = Math.round(600 * r.height / Math.max(r.width, 1));
+  const clear = () => { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); drawn = false; };
+  clear(); x.lineWidth = 3.5; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#0f172a';
+  let on = false; const pt = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * c.width / b.width, (e.clientY - b.top) * c.height / b.height]; };
+  c.addEventListener('pointerdown', e => { on = true; try { c.setPointerCapture(e.pointerId); } catch (z) {} const [a, b] = pt(e); x.beginPath(); x.moveTo(a, b); x.lineTo(a + .1, b + .1); x.stroke(); drawn = true; e.preventDefault(); });
+  c.addEventListener('pointermove', e => { if (!on) return; const [a, b] = pt(e); x.lineTo(a, b); x.stroke(); e.preventDefault(); });
+  const up = () => { on = false; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  $('sClr').onclick = clear; $('sGo').onclick = sign;
+}
+async function sign() {
+  const say = (t) => { $('sM').innerHTML = `<div class="msg er">${t}</div>`; };
+  const v = $('sN').value; if (v === '') { say('Choisis ton nom.'); return; }
+  const i = +v, m = (T.list || [])[i] || {};
+  if (!drawn) { say('Dessine ta signature dans le cadre.'); return; }
+  if (!$('sA').checked) { say('Coche la case pour accepter le contrat.'); return; }
+  const h = await hash($('sP').value);
+  if (!h || h !== m.h) { say('Ce numéro ne correspond pas à celui enregistré pour ' + E(m.name) + '.'); return; }
+  const c = $('sC'); let q = .7, sig = c.toDataURL('image/jpeg', q);
+  while (sig.length > 55000 && q > .2) { q -= .15; sig = c.toDataURL('image/jpeg', q); }
+  if (sig.length > 55000) { say('Signature trop lourde : efface et recommence plus simplement.'); return; }
+  const b = $('sGo'); b.disabled = true; b.textContent = 'Envoi…';
+  try {
+    await setDoc(doc(db, 'tontine_signatures', id + '_' + i), { tontId: id, idx: i, name: String(m.name).slice(0, 80), sig, at: serverTimestamp(), ownerId: T.ownerId, ver: 1 });
+    const s = mine(); s[i] = new Date().toISOString(); localStorage.setItem('tsig_' + id, JSON.stringify(s));
+    DONE = 'Merci ' + E(m.name) + ' ! Ta signature est enregistrée.'; render();
+    const hh = $('sH'); if (hh) hh.scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    b.disabled = false; b.textContent = '✍️ Signer le contrat';
+    say(e && e.code === 'permission-denied' ? 'Signature refusée : cette place a peut-être déjà été signée.' : 'Erreur réseau, réessaie. (' + E((e && e.code) || e) + ')');
+  }
+}
+(async () => {
+  if (!id) { fail('Lien invalide.'); return; }
+  try {
+    const s = await getDoc(doc(db, 'public_tontines', id));
+    if (!s.exists()) { fail('Cette tontine n’existe pas ou n’est plus partagée.'); return; }
+    T = s.data(); document.title = (T.name || 'Tontine') + ' - Contrat'; render();
+  } catch (e) { fail('Impossible de charger la tontine. Vérifie ta connexion. (' + E((e && e.code) || '') + ')'); }
+})();
+</script>
+</body></html>

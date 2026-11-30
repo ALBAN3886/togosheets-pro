@@ -1954,9 +1954,10 @@ function renderResumeDonut(mTx) {
 
 function buildChart(id, type, data, options) {
   const ctx = document.getElementById(id);
-  if (!ctx) return;
-  if (charts[id]) charts[id].destroy();
-  charts[id] = new Chart(ctx, { type, data, options });
+  if (!ctx || typeof Chart === 'undefined') return;
+  if (charts[id]) { try { charts[id].destroy(); } catch (e) {} charts[id] = null; }
+  try { charts[id] = new Chart(ctx, { type, data, options }); }
+  catch (e) { console.warn('Graphique ignore :', id, e); }
 }
 const baseOpts = () => ({
   responsive:true, maintainAspectRatio:false,

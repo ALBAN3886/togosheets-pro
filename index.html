@@ -270,7 +270,15 @@ function updatePremiumUI() {
     }
   }
   const subBtn = document.getElementById('premiumSubscribeBtn');
-  if (subBtn) subBtn.style.display = (premiumStatus.isPremium && !premiumStatus.trial) ? 'none' : '';
+  if (subBtn) {
+    subBtn.style.display = premiumStatus.lifetime ? 'none' : '';
+    if (!subBtn.disabled) {
+      const _aetPaid = premiumStatus.isPremium && !premiumStatus.trial;
+      subBtn.innerHTML = _aetPaid
+        ? `<i class="fas fa-rotate-right"></i> Renouveler (+30 jours) — ${window.PREMIUM_PRICE} FCFA`
+        : `<i class="fas fa-crown"></i> S'abonner — ${window.PREMIUM_PRICE} FCFA/mois`;
+    }
+  }
   // bloc V5.2 supprimé
   try {
     if (typeof renderCommerceHero === 'function') renderCommerceHero();
